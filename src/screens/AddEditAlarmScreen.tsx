@@ -14,6 +14,7 @@ import Txt from '../components/common/Txt';
 import RepeatDays from '../components/alarms/RepeatDays';
 import WheelPicker from '../components/alarms/WheelPicker';
 import SoundPickerModal from '../components/alarms/SoundPickerModal';
+import Slider from '../components/common/Slider';
 import Press3D from '../components/common/Press3D';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
@@ -75,7 +76,7 @@ export default function AddEditAlarmScreen() {
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete', style: 'destructive', onPress: () => { deleteAlarm(d.id); close(); } },
   ]);
-  const play = (id = d.sound, cs = d.customSound) => previewSound(id, 3500, id === 'custom' ? cs?.uri : undefined);
+  const play = (id = d.sound, cs = d.customSound) => previewSound(id, 3500, id === 'custom' ? cs?.uri : undefined, d.volume);
   const pickSong = async () => {
     try {
       const res = await DocumentPicker.getDocumentAsync({ type: 'audio/*', copyToCacheDirectory: true });
@@ -178,8 +179,11 @@ export default function AddEditAlarmScreen() {
           </View>
         </Press3D>
         <View style={{ gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border }}>
-          <Txt s={11} c={colors.textMuted}>Volume</Txt>
-          <Chips small options={[{ label: '40%', value: 0.4 }, { label: '60%', value: 0.6 }, { label: '80%', value: 0.8 }, { label: '100%', value: 1 }]} value={d.volume} onChange={(volume) => set({ volume })} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Ionicons name={d.volume < 0.4 ? 'volume-low' : 'volume-high'} size={15} color={colors.secondary} /><Txt s={11} c={colors.textMuted}>Volume</Txt></View>
+            <Txt mono w="bold" s={13} c={colors.secondary}>{Math.round(d.volume * 100)}%</Txt>
+          </View>
+          <Slider value={d.volume} onChange={(volume) => set({ volume })} onComplete={(v) => previewSound(d.sound, 2500, d.sound === 'custom' ? d.customSound?.uri : undefined, v)} />
           <Txt s={11} c={colors.textMuted}>Gradual ramp (crescendo)</Txt>
           <Chips small scroll options={[{ label: 'Off', value: 0 }, { label: '10s', value: 10 }, { label: '30s', value: 30 }, { label: '60s', value: 60 }, { label: '120s', value: 120 }]} value={d.rampSeconds} onChange={(rampSeconds) => set({ rampSeconds })} />
         </View>

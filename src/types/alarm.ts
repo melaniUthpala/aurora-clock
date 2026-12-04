@@ -20,7 +20,7 @@ export interface Alarm {
 }
 
 export const CHALLENGES: { id: Challenge; name: string; desc: string; icon: string }[] = [
-  { id: 'math', name: 'Math Matrix', desc: 'Solve 3 equations', icon: 'calculator-outline' },
+  { id: 'math', name: 'Math Matrix', desc: 'Solve 1 equation', icon: 'calculator-outline' },
   { id: 'shake', name: 'Kinetic Shake', desc: 'Vigorous 20 shakes', icon: 'phone-portrait-outline' },
   { id: 'slide', name: 'Glide to Wake', desc: 'Slide across the track', icon: 'arrow-forward-circle-outline' },
   { id: 'orb', name: 'Orb Tap', desc: 'Catch the orb 8 times', icon: 'finger-print-outline' },

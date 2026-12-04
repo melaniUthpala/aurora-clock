@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, LayoutChangeEvent, PanResponder, Pressable, View } from 'react-native';
+import { Animated, Keyboard, LayoutChangeEvent, PanResponder, Pressable, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Accelerometer } from 'expo-sensors';
 import Txt from '../common/Txt';
 import { useTheme } from '../../context/ThemeContext';
 import { useHaptics } from '../../hooks/useHaptics';
 import Press3D from '../common/Press3D';
+import Button from '../common/Button';
 import { neutral, shade } from '../../utils/color';
 import { Challenge } from '../../types/alarm';
 
@@ -39,60 +40,37 @@ function Header({ icon, title, sub, right }: { icon: any; title: string; sub: st
 function makeProblem() {
   const r = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
   const t = r(0, 2);
-  if (t === 0) { const a = r(12, 49), b = r(12, 49); return { q: `${a} + ${b}`, a: a + b }; }
-  if (t === 1) { const a = r(30, 80), b = r(10, 29); return { q: `${a} − ${b}`, a: a - b }; }
-  const a = r(3, 9), b = r(3, 9); return { q: `${a} × ${b}`, a: a * b };
+  if (t === 0) { const a = r(23, 79), b = r(17, 59); return { q: `${a} + ${b}`, a: a + b }; }
+  if (t === 1) { const a = r(61, 99), b = r(18, 49); return { q: `${a} − ${b}`, a: a - b }; }
+  const a = r(6, 9), b = r(6, 9); return { q: `${a} × ${b}`, a: a * b };
 }
 
+// One equation, answered with the phone's own number keyboard. Correct answer = alarm stops immediately.
 export function MathChallenge({ onSolved }: P) {
   const { colors } = useTheme();
   const haptics = useHaptics();
-  const problems = useMemo(() => [makeProblem(), makeProblem(), makeProblem()], []);
-  const [idx, setIdx] = useState(0);
+  const problem = useMemo(() => makeProblem(), []);
   const [input, setInput] = useState('');
   const [wrong, setWrong] = useState(false);
-  const n = neutral(colors.surfaceHigh, colors.mode);
+  const ref = useRef<TextInput>(null);
+  useEffect(() => { const t = setTimeout(() => ref.current?.focus(), 450); return () => clearTimeout(t); }, []);
 
   const submit = () => {
-    if (input === '') return;
-    if (parseInt(input, 10) === problems[idx].a) {
-      haptics.success(); setInput('');
-      if (idx + 1 >= problems.length) onSolved(); else setIdx(idx + 1);
-    } else { haptics.error(); setWrong(true); setInput(''); setTimeout(() => setWrong(false), 600); }
+    if (input.trim() === '') return;
+    if (parseInt(input, 10) === problem.a) { haptics.success(); Keyboard.dismiss(); onSolved(); }
+    else { haptics.error(); setWrong(true); setInput(''); setTimeout(() => { setWrong(false); ref.current?.focus(); }, 800); }
   };
-  const press = (k: string) => {
-    if (k === 'del') setInput((s) => s.slice(0, -1));
-    else if (k === 'ok') submit();
-    else setInput((s) => (s.length < 4 ? s + k : s));
-  };
-  const rows = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['del', '0', 'ok']];
   return (
-    <View style={{ gap: 12 }}>
-      <Header icon="calculator-outline" title="Solve to Dismiss" sub={`Equation ${idx + 1} of ${problems.length}`} right="Easy" />
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
-        {problems.map((_, i) => <View key={i} style={{ width: i === idx ? 26 : 10, height: 6, borderRadius: 3, backgroundColor: i < idx ? colors.secondary : i === idx ? colors.primary : colors.surfaceHighest }} />)}
+    <View style={{ gap: 10 }}>
+      <Header icon="calculator-outline" title="Solve to turn off" sub="Type the answer" right="1 equation" />
+      <View style={{ alignItems: 'center', paddingVertical: 12, borderRadius: 16, backgroundColor: colors.bg + 'cc', borderWidth: 1, borderColor: colors.border }}>
+        <Txt mono w="bold" s={34} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{problem.q} = ?</Txt>
       </View>
-      <View style={{ alignItems: 'center', paddingVertical: 14, borderRadius: 16, backgroundColor: colors.bg + 'cc', borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12 }}>
-        <Txt mono w="bold" s={34} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ textAlign: 'center' }}>{problems[idx].q} = ?</Txt>
-      </View>
-      <View style={{ height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg + 'cc', borderWidth: 2, borderColor: wrong ? colors.accent : colors.secondary + '88' }}>
-        <Txt mono w="bold" s={28} c={wrong ? colors.accent : colors.secondary} numberOfLines={1}>{wrong ? 'Try again' : input || '_'}</Txt>
-      </View>
-      <View style={{ gap: 8 }}>
-        {rows.map((row, ri) => (
-          <View key={ri} style={{ flexDirection: 'row', gap: 8 }}>
-            {row.map((k) => (
-              <Press3D key={k} onPress={() => press(k)} style={{ flex: 1 }} radius={14} depth={4}
-                face={k === 'ok' ? colors.primary : n.face} edge={k === 'ok' ? shade(colors.primary, -0.5) : n.edge}
-                faceStyle={{ height: 46, alignItems: 'center', justifyContent: 'center' }}>
-                {k === 'del' ? <Ionicons name="backspace" size={24} color={colors.textMuted} />
-                  : k === 'ok' ? <Ionicons name="checkmark-circle" size={30} color="#fff" />
-                  : <Txt w="semibold" s={20}>{k}</Txt>}
-              </Press3D>
-            ))}
-          </View>
-        ))}
-      </View>
+      <TextInput ref={ref} value={input} onChangeText={(v) => setInput(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={4}
+        onSubmitEditing={submit} returnKeyType="done" blurOnSubmit={false} placeholder={wrong ? 'Try again' : 'Your answer'} placeholderTextColor={wrong ? colors.accent : colors.textDim}
+        style={{ height: 56, borderRadius: 16, textAlign: 'center', fontSize: 28, color: wrong ? colors.accent : colors.secondary, backgroundColor: colors.bg + 'cc',
+          borderWidth: 2, borderColor: wrong ? colors.accent : colors.secondary + '88' }} />
+      <Button title="Check answer" icon="checkmark-circle" variant="gradient" onPress={submit} disabled={input === ''} />
     </View>
   );
 }

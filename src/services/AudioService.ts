@@ -54,8 +54,8 @@ export function playSound(id: AnySound, opts: { volume?: number; rampSeconds?: n
   } catch (e) { console.warn('play failed', e); }
 }
 
-export function previewSound(id: SoundId, ms = 3000, uri?: string) {
-  playSound(id === 'custom' ? 'chime' : id, { loop: false, volume: 0.8, uri });
+export function previewSound(id: SoundId, ms = 3000, uri?: string, volume = 0.8) {
+  playSound(id === 'custom' ? 'chime' : id, { loop: false, volume, uri });
   previewTimer = setTimeout(stopSound, ms);
 }
 // Play an alarm's own sound (built-in or a song picked from the phone).

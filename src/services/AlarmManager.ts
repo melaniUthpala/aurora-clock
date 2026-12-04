@@ -18,11 +18,11 @@ export async function syncAlarm(a: Alarm) {
   const data = { alarmId: a.id, kind: 'alarm' };
   if (a.days.length === 0) {
     const date = nextOccurrence(a);
-    if (date) await schedule(`alarm-${a.id}-once`, title, body, { type: TRIGGER.DATE, date, ...channelProp() }, data);
+    if (date) await schedule(`alarm-${a.id}-once`, title, body, { type: TRIGGER.DATE, date, ...channelProp(a.sound) }, data, true);
   } else {
     for (const day of a.days) {
       await schedule(`alarm-${a.id}-${day}`, title, body,
-        { type: TRIGGER.WEEKLY, weekday: day + 1, hour: a.hour, minute: a.minute, ...channelProp() }, data);
+        { type: TRIGGER.WEEKLY, weekday: day + 1, hour: a.hour, minute: a.minute, ...channelProp(a.sound) }, data, true);
     }
   }
 }
@@ -31,13 +31,13 @@ export async function syncAlarms(list: Alarm[]) { for (const a of list) await sy
 export async function scheduleSnooze(a: Alarm, minutes: number) {
   await setupNotifications();
   await schedule(`snooze-${a.id}`, a.label || 'Alarm', `Snoozed alarm • ${a.snoozeMinutes} min are up`,
-    { type: TRIGGER.TIME_INTERVAL, seconds: Math.max(1, minutes * 60), ...channelProp() }, { alarmId: a.id, kind: 'alarm' });
+    { type: TRIGGER.TIME_INTERVAL, seconds: Math.max(1, minutes * 60), ...channelProp(a.sound) }, { alarmId: a.id, kind: 'alarm' }, true);
 }
 export const cancelSnooze = (alarmId: string) => cancel(`snooze-${alarmId}`);
 
 export async function scheduleTimerEnd(seconds: number, label: string) {
   await setupNotifications();
-  await schedule('timer-end', 'Timer finished', label, { type: TRIGGER.TIME_INTERVAL, seconds: Math.max(1, Math.ceil(seconds)), ...channelProp() }, { kind: 'timer' });
+  await schedule('timer-end', 'Timer finished', label, { type: TRIGGER.TIME_INTERVAL, seconds: Math.max(1, Math.ceil(seconds)), ...channelProp('chime') }, { kind: 'timer' }, true);
 }
 export const cancelTimerEnd = () => cancel('timer-end');
 

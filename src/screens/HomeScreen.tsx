@@ -63,7 +63,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <ScreenContainer tabBar header={<BrandHeader icon="alarm" dot={history.length > 0} onBell={() => nav.navigate('AlarmHistory')} extra={<GlassPill icon="notifications" label="Ring Test" color={colors.accent} size={10} onPress={ringTest} />} />}>
+    <ScreenContainer tabBar header={<BrandHeader icon="alarm" dot={history.length > 0} onBell={() => nav.navigate('AlarmHistory')} />}>
       <GlassCard strong padding={10} radius={18}>
         <View style={styles.row}>
           <View style={styles.rowL}>
