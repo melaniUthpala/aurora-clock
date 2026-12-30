@@ -2,6 +2,10 @@
 
 Alarm • World clock • Stopwatch • Timer • Bedtime planner • History • Settings (Night/Dawn theme).
 
+## Expo Build
+
+[View Aurora Clock Expo Build](https://expo.dev/accounts/auto-electricals-team/projects/aurora-alarm-app/builds/b0e63cf6-c2fe-4977-a0fc-a91e533cbc1c)
+
 ## Run in Expo Go (SDK 58)
 
 ```bash
